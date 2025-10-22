@@ -60,6 +60,7 @@ import (
 	"maps"
 
 	"github.com/go-spring/spring-base/util"
+	"github.com/lvan100/errutil"
 )
 
 // treeNode represents a node in the hierarchical tree that models
@@ -188,13 +189,13 @@ func (s *Storage) SubKeys(key string) (_ []string, err error) {
 
 	// If the path is a leaf value, it's a conflict for requesting sub-keys.
 	if _, ok := s.data[key]; ok {
-		return nil, util.FormatError(nil, "property conflict at path %s", key)
+		return nil, errutil.Explain(nil, "property conflict at path %s", key)
 	}
 
 	n := s.root
 	for i, pathNode := range path {
 		if n == nil || pathNode.Type != n.Type {
-			return nil, util.FormatError(nil, "property conflict at path %s", JoinPath(path[:i+1]))
+			return nil, errutil.Explain(nil, "property conflict at path %s", JoinPath(path[:i+1]))
 		}
 		v, ok := n.Data[pathNode.Elem]
 		if !ok {
@@ -267,7 +268,7 @@ func (s *Storage) Get(key string, def ...string) string {
 // Returns an error if a structural conflict is detected.
 func (s *Storage) Set(key string, val string, file int8) error {
 	if key == "" {
-		return util.FormatError(nil, "key is empty")
+		return errutil.Explain(nil, "key is empty")
 	}
 
 	path, err := SplitPath(key)
@@ -286,7 +287,7 @@ func (s *Storage) Set(key string, val string, file int8) error {
 	n := s.root
 	for i, pathNode := range path {
 		if n == nil || pathNode.Type != n.Type {
-			return util.FormatError(nil, "property conflict at path %s", JoinPath(path[:i+1]))
+			return errutil.Explain(nil, "property conflict at path %s", JoinPath(path[:i+1]))
 		}
 		v, ok := n.Data[pathNode.Elem]
 		if !ok {
@@ -301,7 +302,7 @@ func (s *Storage) Set(key string, val string, file int8) error {
 		n = v
 	}
 	if n != nil {
-		return util.FormatError(nil, "property conflict at path %s", key)
+		return errutil.Explain(nil, "property conflict at path %s", key)
 	}
 
 	// Store the value or empty container
